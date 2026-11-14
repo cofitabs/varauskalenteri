@@ -6,6 +6,7 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
 from django.db.models import UniqueConstraint
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 
 def monday_of_week(day: date) -> date:
@@ -30,15 +31,15 @@ class Resource(models.Model):
 
         # Rule 1: Time window start is earlier than time window end
         if self.time_window_start >= self.time_window_end:
-            raise ValidationError({"time_window_start": "The start time must come before the end time."})
+            raise ValidationError({"time_window_start": _("The start time must come before the end time.")})
 
         # Rule 2: Time window start must be on the hour
         if self.time_window_start.minute != 0 or self.time_window_start.second != 0:
-            raise ValidationError({"time_window_start": "Minutes and seconds of the start time must be 00."})
+            raise ValidationError({"time_window_start": _("Minutes and seconds of the start time must be 00.")})
 
         # Rule 3: Time window end must be on the hour
         if self.time_window_end.minute != 0 or self.time_window_end.second != 0:
-            raise ValidationError({"time_window_end": "Minutes and seconds of the end time must be 00."})
+            raise ValidationError({"time_window_end": _("Minutes and seconds of the end time must be 00.")})
 
     def __str__(self) -> str:
         return self.name
@@ -76,20 +77,23 @@ class Booking(models.Model):
 
         # Rule 1: start time is on the hour
         if local_start.minute != 0 or local_start.second != 0:
-            raise ValidationError({"start": "Minutes and seconds of the start time must be 00."})
+            raise ValidationError({"start": _("Minutes and seconds of the start time must be 00.")})
 
         # Rule 2: start time is in the future
         if local_start < timezone.now():
-            raise ValidationError({"start": "The start time must be in the future."})
+            raise ValidationError({"start": _("The start time must be in the future.")})
 
         # Rule 3: the booking hits the time window in local time
         if (local_start.hour < self.resource.time_window_start.hour or
                 local_start.hour >= self.resource.time_window_end.hour):
             raise ValidationError({
-                "start":
-                    f"Bookings for {self.resource.name} "
-                    f"are possible between {self.resource.time_window_start:%H:%M} "
-                    f"and {self.resource.time_window_end:%H:%M}."
+                "start": _(
+                    "Bookings for %(resource)s are possible between %(start)s and %(end)s."
+                ) % {
+                    "resource": self.resource.name,
+                    "start": f"{self.resource.time_window_start:%H:%M}",
+                    "end": f"{self.resource.time_window_end:%H:%M}",
+                }
             })
 
         # Rule 4: the booking is inside the booking window in weeks
@@ -104,7 +108,9 @@ class Booking(models.Model):
                 timedelta(weeks=self.resource.booking_window_weeks, days=6)
             )
             raise ValidationError({
-                "start": f"Bookings can be made until {last_possible_date:%d.%m.%Y}."
+                "start": _("Bookings can be made until %(date)s.") % {
+                    "date": f"{last_possible_date:%d.%m.%Y}",
+                }
             })
 
         # Rule 5: An apartment cannot have more bookings for a resource than the weekly limit
@@ -130,9 +136,13 @@ class Booking(models.Model):
 
         if bookings_this_week >= self.resource.weekly_bookings_limit:
             raise ValidationError({
-                "start":
-                    f"Apartment already has {self.resource.weekly_bookings_limit} bookings "
-                    f"for {self.resource.name} in week {booking_week_monday.isocalendar().week}."
+                "start": _(
+                    "Apartment already has %(limit)s bookings for %(resource)s in week %(week)s."
+                ) % {
+                    "limit": self.resource.weekly_bookings_limit,
+                    "resource": self.resource.name,
+                    "week": booking_week_monday.isocalendar().week,
+                }
             })
 
     def __str__(self) -> str:

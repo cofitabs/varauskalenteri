@@ -1,8 +1,10 @@
+{% load i18n %}
+{%  get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
-    <title>Resurssit</title>
+    <title>{% translate "Resources" %}</title>
 </head>
 <body>
     <ul>
@@ -11,15 +13,11 @@
             {{ resource }} {{ resource.description }}
         </li>
         {% empty %}
-        <li>Ei varattavia resursseja. </li>
+        {% translate "No bookable resources." %}
     {% endfor %}
     </ul>
 </body>
 </html>
-
-
-
-
 {% comment %}
 sources
 https://www.geeksforgeeks.org/python/for-loop-django-template-tags/
