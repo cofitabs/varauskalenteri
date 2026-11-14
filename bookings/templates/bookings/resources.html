@@ -9,11 +9,9 @@
 <body>
     <ul>
     {% for resource in all_resources %}
-        <li>
-            {{ resource }} {{ resource.description }}
-        </li>
+        <li><a href="{% url 'bookings:resource_week' resource.pk %}">{{ resource.name }}</a></li>
         {% empty %}
-        {% translate "No bookable resources." %}
+        <li>{% translate "No bookable resources." %}</li>
     {% endfor %}
     </ul>
 </body>

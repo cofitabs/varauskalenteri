@@ -1,0 +1,17 @@
+{% load i18n %}
+{%  get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ resource.name }}</title>
+</head>
+<body>
+    <a href="{%  url 'bookings:resources' %}">{% translate "Back" %}</a>
+    <h1>{{ resource.name }}</h1>
+</body>
+</html>
+{% comment %}
+sources
+
+{% endcomment %}
