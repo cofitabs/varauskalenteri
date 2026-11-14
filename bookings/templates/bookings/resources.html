@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Resurssit</title>
+</head>
+<body>
+    <ul>
+    {% for resource in all_resources %}
+        <li>
+            {{ resource }} {{ resource.description }}
+        </li>
+        {% empty %}
+        <li>Ei varattavia resursseja. </li>
+    {% endfor %}
+    </ul>
+</body>
+</html>
+
+
+
+
+{% comment %}
+sources
+https://www.geeksforgeeks.org/python/for-loop-django-template-tags/
+https://docs.djangoproject.com/en/6.1/ref/templates/builtins/
+{% endcomment %}
