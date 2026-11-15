@@ -1,5 +1,6 @@
 {% load i18n %}
-{%  get_current_language as LANGUAGE_CODE %}
+{% get_current_language as LANGUAGE_CODE %}
+
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
@@ -7,11 +8,31 @@
     <title>{{ resource.name }}</title>
 </head>
 <body>
-    <a href="{%  url 'bookings:resources' %}">{% translate "Back" %}</a>
+    <a href="{% url 'bookings:resources' %}">{% translate "Back" %}</a>
     <h1>{{ resource.name }}</h1>
+    <table border="1">
+        <thead>
+            <tr>
+                <th></th>
+                {% for day in days %}
+                    <th scope="col">{{ day|date:"D j.n." }}</th>
+                {% endfor %}
+            </tr>
+        </thead>
+        <tbody>
+            {% for row in rows %}
+                <tr>
+                    <th scope="row">{{ row.hour }}:00</th>
+                    {% for slot in row.slots %}
+                        <td></td>
+                    {% endfor %}
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </body>
 </html>
 {% comment %}
 sources
-
+https://www.w3.org/WAI/tutorials/tables/two-headers/
 {% endcomment %}
