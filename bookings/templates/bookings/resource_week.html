@@ -8,6 +8,13 @@
     <title>{{ resource.name }}</title>
 </head>
 <body>
+    <a href="{% url 'bookings:resource_week' resource.pk %}?week={{ prev_week|date:'Y-m-d' }}">
+        {% translate "Previous week" %}
+    </a>
+    <a href="{% url 'bookings:resource_week' resource.pk %}">{% translate "This week" %}</a>
+    <a href="{% url 'bookings:resource_week' resource.pk %}?week={{ next_week|date:'Y-m-d' }}">
+        {% translate "Next week" %}
+    </a>
     <a href="{% url 'bookings:resources' %}">{% translate "Back" %}</a>
     <h1>{{ resource.name }}</h1>
     <table border="1">

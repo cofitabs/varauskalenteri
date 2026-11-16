@@ -1,8 +1,9 @@
+from django.http import Http404
 from django.utils import timezone
 
 from .models import Resource, monday_of_week, Booking
 from django.shortcuts import render, get_object_or_404
-from datetime import time, datetime, timedelta
+from datetime import time, date, datetime, timedelta
 
 # Create your views here.
 def resources(request):
@@ -10,9 +11,23 @@ def resources(request):
     return render(request, "bookings/resources.html", {"all_resources": all_resources})
 
 
+def monday_from_param(value: str | None) -> date:
+    # If there is no parameter, return monday of current week
+    if value is None:
+        return monday_of_week(timezone.localdate())
+
+    # Convert parameter to date
+    try:
+        day = date.fromisoformat(value)
+    except ValueError:
+        raise Http404
+
+    return monday_of_week(day)
+
+
 def resource_week(request, pk: int):
     resource = get_object_or_404(Resource, pk=pk)
-    monday = monday_of_week(timezone.localdate())
+    monday = monday_from_param(request.GET.get("week"))
     days = [monday + timedelta(days=i) for i in range(7)]
     tz = timezone.get_current_timezone()
     rows = []
@@ -45,9 +60,19 @@ def resource_week(request, pk: int):
             slots.append({"start": start, "booking": bookings_by_start.get(start)})
         rows.append({"hour": hour, "slots": slots})
 
+    prev_week = monday - timedelta(weeks=1)
+    next_week = monday + timedelta(weeks=1)
+
     return render(request,
                   "bookings/resource_week.html",
-                  {"resource": resource, "days": days, "rows": rows})
+                  {
+                      "resource": resource,
+                      "days": days,
+                      "rows": rows,
+                      "prev_week": prev_week,
+                      "next_week": next_week
+                  })
+
 
 # Sources
 # https://www.codecademy.com/article/what-is-dictionary-comprehension-in-python
