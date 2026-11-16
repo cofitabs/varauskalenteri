@@ -1,6 +1,6 @@
 from django.utils import timezone
 
-from .models import Resource, monday_of_week
+from .models import Resource, monday_of_week, Booking
 from django.shortcuts import render, get_object_or_404
 from datetime import time, datetime, timedelta
 
@@ -16,13 +16,38 @@ def resource_week(request, pk: int):
     days = [monday + timedelta(days=i) for i in range(7)]
     tz = timezone.get_current_timezone()
     rows = []
+
     start_hour = resource.time_window_start.hour
     end_hour = resource.time_window_end.hour
 
+    week_start = datetime.combine(monday, time(0, 0), tzinfo=tz)
+    next_week_start = datetime.combine(
+        monday + timedelta(days=7),
+        time(0, 0),
+        tzinfo=tz
+    )
+
+    bookings = (Booking.objects.filter(
+        start__gte=week_start,
+        start__lt=next_week_start,
+        resource=resource
+    )
+    .select_related("apartment"))
+
+    # Index bookings by start time for performance
+    bookings_by_start = {booking.start: booking for booking in bookings}
+
+    # Make rows of bookings to show on the calendar table
     for hour in range(start_hour, end_hour):
-        slots = [datetime.combine(day, time(hour), tzinfo=tz) for day in days]
+        slots = []
+        for day in days:
+            start = datetime.combine(day, time(hour, 0), tzinfo=tz)
+            slots.append({"start": start, "booking": bookings_by_start.get(start)})
         rows.append({"hour": hour, "slots": slots})
 
     return render(request,
                   "bookings/resource_week.html",
                   {"resource": resource, "days": days, "rows": rows})
+
+# Sources
+# https://www.codecademy.com/article/what-is-dictionary-comprehension-in-python

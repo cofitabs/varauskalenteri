@@ -24,7 +24,12 @@
                 <tr>
                     <th scope="row">{{ row.hour }}:00</th>
                     {% for slot in row.slots %}
-                        <td></td>
+                        <td>
+                            {% if slot.booking %}
+                                {{ slot.booking.apartment }}
+                            {% else %}
+                            {% endif %}
+                        </td>
                     {% endfor %}
                 </tr>
             {% endfor %}
