@@ -1,12 +1,11 @@
+{% extends "bookings/base.html" %}
 {% load i18n %}
-{%  get_current_language as LANGUAGE_CODE %}
-<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}">
-<head>
-    <meta charset="UTF-8">
-    <title>{% translate "Resources" %}</title>
-</head>
-<body>
+
+{% block title %}
+    {% translate "Resources" %}
+{% endblock %}
+
+{% block content %}
     <ul>
     {% for resource in all_resources %}
         <li><a href="{% url 'bookings:resource_week' resource.pk %}">{{ resource.name }}</a></li>
@@ -14,8 +13,8 @@
         <li>{% translate "No bookable resources." %}</li>
     {% endfor %}
     </ul>
-</body>
-</html>
+{% endblock %}
+
 {% comment %}
 sources
 https://www.geeksforgeeks.org/python/for-loop-django-template-tags/

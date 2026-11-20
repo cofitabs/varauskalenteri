@@ -1,17 +1,17 @@
+{% extends "bookings/base.html" %}
 {% load i18n %}
-{% get_current_language as LANGUAGE_CODE %}
 
-<!DOCTYPE html>
-<html lang="{{ LANGUAGE_CODE }}">
-<head>
-    <meta charset="UTF-8">
-    <title>{{ resource.name }}</title>
-</head>
-<body>
+{% block title %}
+    {% blocktranslate with name=resource.name %}Book {{ name }}{% endblocktranslate %}
+{% endblock %}
+
+{% block content %}
     <a href="{% url 'bookings:resource_week' resource.pk %}?week={{ prev_week|date:'Y-m-d' }}">
         {% translate "Previous week" %}
     </a>
-    <a href="{% url 'bookings:resource_week' resource.pk %}">{% translate "This week" %}</a>
+    <a href="{% url 'bookings:resource_week' resource.pk %}">
+        {% translate "This week" %}
+    </a>
     <a href="{% url 'bookings:resource_week' resource.pk %}?week={{ next_week|date:'Y-m-d' }}">
         {% translate "Next week" %}
     </a>
@@ -42,9 +42,9 @@
             {% endfor %}
         </tbody>
     </table>
-</body>
-</html>
+{% endblock %}
 {% comment %}
 sources
 https://www.w3.org/WAI/tutorials/tables/two-headers/
+https://docs.djangoproject.com/en/6.1/ref/templates/language/#template-inheritance
 {% endcomment %}
