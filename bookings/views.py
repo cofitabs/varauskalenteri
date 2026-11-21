@@ -1,3 +1,4 @@
+from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.utils import timezone
 
@@ -5,7 +6,9 @@ from .models import Resource, monday_of_week, Booking
 from django.shortcuts import render, get_object_or_404
 from datetime import time, date, datetime, timedelta
 
-# Create your views here.
+
+
+@login_required
 def resources(request):
     all_resources = Resource.objects.all().order_by("name")
     return render(request, "bookings/resources.html", {"all_resources": all_resources})
@@ -25,6 +28,7 @@ def monday_from_param(value: str | None) -> date:
     return monday_of_week(day)
 
 
+@login_required
 def resource_week(request, pk: int):
     resource = get_object_or_404(Resource, pk=pk)
     monday = monday_from_param(request.GET.get("week"))
