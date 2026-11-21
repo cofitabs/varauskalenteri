@@ -7,7 +7,23 @@
     <title>{% block title %}{% endblock %}</title>
 </head>
 <body>
-    <header></header>
-    <main>{%  block content %}{% endblock %}</main>
+    <header>
+        {% if user.is_authenticated %}
+            {% translate "Hello" %} {{ user.username }}
+            {% if user.profile %}
+                {{ user.profile.apartment }}
+            {% endif %}
+             <form method="post" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit">{% translate "Log out" %}</button>
+             </form>
+        {% else %}
+            {% block login_link %}
+                <a href="{% url 'login' %}">{% translate "Log in" %}</a>
+            {% endblock %}
+        {% endif %}
+
+    </header>
+    <main>{% block content %}{% endblock %}</main>
 </body>
 </html>

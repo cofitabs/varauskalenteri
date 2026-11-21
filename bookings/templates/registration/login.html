@@ -5,6 +5,11 @@
     {% translate "Log in" %}
 {% endblock %}
 
+{% comment %}
+    Empty login_link block hides the login link on this page
+{% endcomment %}
+{% block login_link %}{% endblock %}
+
 {% block content %}
     <form method="post">
         {% csrf_token %}
@@ -15,4 +20,5 @@
 {% endblock %}
 {% comment %}
 https://docs.djangoproject.com/en/6.1/howto/csrf/
+https://docs.djangoproject.com/en/6.1/topics/auth/default/#django.contrib.auth.views.LoginView
 {% endcomment %}
