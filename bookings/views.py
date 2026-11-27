@@ -1,17 +1,38 @@
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.utils import timezone
-
-from .models import Resource, monday_of_week, Booking
-from django.shortcuts import render, get_object_or_404
+from django.contrib.auth import login
+from .models import Resource, monday_of_week, Booking, Profile
+from django.shortcuts import render, get_object_or_404, redirect
 from datetime import time, date, datetime, timedelta
-
+from django.db import transaction
+from .forms import SignUpForm
 
 
 @login_required
 def resources(request):
     all_resources = Resource.objects.all().order_by("name")
     return render(request, "bookings/resources.html", {"all_resources": all_resources})
+
+
+def signup(request):
+    if request.method == "POST":
+        # Form filled with sent data
+        form = SignUpForm(request.POST)
+        if form.is_valid():
+            # Use transaction in case saving is interrupted
+            with transaction.atomic():
+                # Creates a User row in db and saves the password as a hash
+                user = form.save()
+                apartment = form.cleaned_data["apartment"]
+                Profile.objects.create(user=user, apartment=apartment)
+                login(request, user)
+                return redirect("bookings:resources")
+    else:
+        # If request method is GET, show empty form
+        form = SignUpForm()
+
+    return render(request, "registration/signup.html", {"form": form})
 
 
 def monday_from_param(value: str | None) -> date:
@@ -80,3 +101,5 @@ def resource_week(request, pk: int):
 
 # Sources
 # https://www.codecademy.com/article/what-is-dictionary-comprehension-in-python
+# https://docs.djangoproject.com/en/6.1/topics/forms/validation
+# https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/Django/Forms

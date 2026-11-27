@@ -17,7 +17,10 @@
         <input type="hidden" name="next" value="{{ next }}">
         <button type="submit">{% translate "Log in" %}</button>
     </form>
+    {% translate "No account yet?" %}
+    <a href="{%  url 'bookings:signup' %}">{% translate "Sign up" %}</a>
 {% endblock %}
+
 {% comment %}
 https://docs.djangoproject.com/en/6.1/howto/csrf/
 https://docs.djangoproject.com/en/6.1/topics/auth/default/#django.contrib.auth.views.LoginView
