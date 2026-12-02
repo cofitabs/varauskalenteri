@@ -29,10 +29,25 @@ def signup(request):
                 login(request, user)
                 return redirect("bookings:resources")
     else:
-        # If request method is GET, show empty form
+        # if request.method == GET: show empty form
         form = SignUpForm()
 
     return render(request, "registration/signup.html", {"form": form})
+
+
+def start_from_params(date_value: str | None, hour_value: str | None) -> datetime:
+    if date_value is None or hour_value is None:
+        raise Http404
+
+    try:
+        day = date.fromisoformat(date_value)
+        hour = int(hour_value)
+        start_time = time(hour)
+    except ValueError:
+        raise Http404
+
+    tz = timezone.get_current_timezone()
+    return datetime.combine(day, start_time, tzinfo=tz)
 
 
 def monday_from_param(value: str | None) -> date:

@@ -8,6 +8,15 @@ from django.contrib.auth.forms import UserCreationForm
 from django import forms
 
 
+class BookingForm(forms.Form):
+    description = forms.CharField(
+        required=False,
+        widget=forms.Textarea,
+        label=_("Description"),
+        max_length=200
+    )
+
+
 class SignUpForm(UserCreationForm):
     apartment = forms.ModelChoiceField(
         queryset=Apartment.objects.all().order_by("apartment_code"),
@@ -16,6 +25,7 @@ class SignUpForm(UserCreationForm):
     invitation_code = forms.CharField(max_length=10, label=_("Invitation code"))
 
     def clean_invitation_code(self):
+        # In this work there can be just one housing company
         housing_company = HousingCompany.objects.first()
         entered_code = self.cleaned_data['invitation_code']
         is_valid = False
