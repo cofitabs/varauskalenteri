@@ -1,12 +1,14 @@
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.http import Http404
+from django.urls import reverse
 from django.utils import timezone
 from django.contrib.auth import login
 from .models import Resource, monday_of_week, Booking, Profile
 from django.shortcuts import render, get_object_or_404, redirect
 from datetime import time, date, datetime, timedelta
 from django.db import transaction
-from .forms import SignUpForm
+from .forms import SignUpForm, BookingForm
 
 
 @login_required
@@ -62,6 +64,49 @@ def monday_from_param(value: str | None) -> date:
         raise Http404
 
     return monday_of_week(day)
+
+
+@login_required
+def book(request, pk):
+    resource = get_object_or_404(Resource, pk=pk)
+    start = start_from_params(request.GET.get("date"), request.GET.get("hour"))
+    # If user has no profile (admin for example)
+    if not hasattr(request.user, "profile"):
+        raise PermissionDenied
+
+    if request.method == "POST":
+        form = BookingForm(request.POST)
+        if form.is_valid():
+            booking = Booking(
+                resource=resource,
+                apartment=request.user.profile.apartment,
+                user=request.user,
+                start=start,
+                description=form.cleaned_data["description"]
+            )
+            try:
+                booking.full_clean()
+            except ValidationError as e:
+                form.add_error(None, e.messages)
+            else:
+                booking.save()
+                # redirect() can't add a query string, so build the path first
+                url = reverse("bookings:resource_week", args=[resource.pk])
+                # Return to the week of the new booking
+                return redirect(f"{url}?week={start.date().isoformat()}")
+    else:
+        # if request.method == "GET":
+        form = BookingForm()
+
+    return render(
+        request,
+        "bookings/book.html",
+        {
+            "resource": resource,
+            "start": start,
+            "form": form
+        }
+    )
 
 
 @login_required

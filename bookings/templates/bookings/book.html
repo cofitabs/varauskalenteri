@@ -1,0 +1,21 @@
+{% extends "bookings/base.html" %}
+{% load i18n %}
+
+{% block title %}
+    {% blocktranslate with name=resource.name %}Book {{ name }}{% endblocktranslate %}
+{% endblock %}
+
+{% block content %}
+    <p>{% translate "Your booking" %}</p>
+    <p>{{ resource.name }}</p>
+    <p>{{ start|date:"l j.n.Y H:i" }}</p>
+    <p>{% translate "Apartment" %}: {{ user.profile.apartment }}</p>
+    <form method="post">
+        {% csrf_token %}
+        {{ form }}
+        <button type="submit">{% translate "Confirm booking" %}</button>
+    </form>
+    <a href="{% url 'bookings:resource_week' resource.pk %}?week={{ start|date:'Y-m-d' }}">
+        {% translate "Cancel" %}
+    </a>
+{% endblock %}
