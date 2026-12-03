@@ -35,6 +35,9 @@
                             {% if slot.booking %}
                                 {{ slot.booking.apartment }}
                             {% else %}
+                                {% if slot.bookable %}
+                                    <a href="{% url 'bookings:book' resource.pk %}?date={{ slot.start|date:'Y-m-d' }}&hour={{ row.hour }}">{% translate "Book" %}</a>
+                                {% endif %}
                             {% endif %}
                         </td>
                     {% endfor %}

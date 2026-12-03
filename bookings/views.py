@@ -137,12 +137,19 @@ def resource_week(request, pk: int):
     # Index bookings by start time for performance
     bookings_by_start = {booking.start: booking for booking in bookings}
 
+    now = timezone.now()
+    last_date = resource.last_bookable_date()
+
     # Make rows of bookings to show on the calendar table
     for hour in range(start_hour, end_hour):
         slots = []
+
         for day in days:
             start = datetime.combine(day, time(hour, 0), tzinfo=tz)
-            slots.append({"start": start, "booking": bookings_by_start.get(start)})
+            booking = bookings_by_start.get(start)
+            bookable = booking is None and start > now and day <= last_date
+            slots.append({"start": start, "booking": booking, "bookable": bookable})
+
         rows.append({"hour": hour, "slots": slots})
 
     prev_week = monday - timedelta(weeks=1)
