@@ -41,6 +41,10 @@ class Resource(models.Model):
         if self.time_window_end.minute != 0 or self.time_window_end.second != 0:
             raise ValidationError({"time_window_end": _("Minutes and seconds of the end time must be 00.")})
 
+    def last_bookable_date(self) -> date:
+        monday = monday_of_week(timezone.localdate())
+        return monday + timedelta(weeks=self.booking_window_weeks, days=6)
+
     def __str__(self) -> str:
         return self.name
 
@@ -97,16 +101,8 @@ class Booking(models.Model):
             })
 
         # Rule 4: the booking is inside the booking window in weeks
-        current_week_monday = monday_of_week(timezone.localdate())
-        booking_week_monday = monday_of_week(local_start.date())
-        difference = booking_week_monday - current_week_monday
-        difference_in_weeks = difference.days // 7
-
-        if difference_in_weeks > self.resource.booking_window_weeks:
-            last_possible_date = (
-                current_week_monday +
-                timedelta(weeks=self.resource.booking_window_weeks, days=6)
-            )
+        last_possible_date = self.resource.last_bookable_date()
+        if local_start.date() > last_possible_date:
             raise ValidationError({
                 "start": _("Bookings can be made until %(date)s.") % {
                     "date": f"{last_possible_date:%d.%m.%Y}",
@@ -114,6 +110,8 @@ class Booking(models.Model):
             })
 
         # Rule 5: An apartment cannot have more bookings for a resource than the weekly limit
+        booking_week_monday = monday_of_week(local_start.date())
+
         tz = timezone.get_current_timezone()
         booking_week_start = datetime.combine(
             booking_week_monday,
