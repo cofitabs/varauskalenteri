@@ -1,14 +1,17 @@
+from datetime import time, date, datetime, timedelta
+
+from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
+from django.db import transaction
 from django.http import Http404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
-from django.contrib.auth import login
-from .models import Resource, monday_of_week, Booking, Profile
-from django.shortcuts import render, get_object_or_404, redirect
-from datetime import time, date, datetime, timedelta
-from django.db import transaction
+from django.views.decorators.http import require_POST
+
 from .forms import SignUpForm, BookingForm
+from .models import Resource, monday_of_week, Booking, Profile
 
 
 @login_required
@@ -164,6 +167,23 @@ def resource_week(request, pk: int):
                       "prev_week": prev_week,
                       "next_week": next_week
                   })
+
+
+@login_required
+@require_POST
+def cancel(request, pk):
+    booking = get_object_or_404(Booking, pk=pk)
+
+    if not booking.can_be_cancelled_by(request.user):
+        raise PermissionDenied
+
+    resource_id = booking.resource_id
+    day = timezone.localtime(booking.start).date()
+    booking.delete()
+    # redirect() can't add a query string, so build the path first
+    url = reverse("bookings:resource_week", args=[resource_id])
+    # Return to the week of the cancelled booking
+    return redirect(f"{url}?week={day.isoformat()}")
 
 
 # Sources
