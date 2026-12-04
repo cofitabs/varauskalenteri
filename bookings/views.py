@@ -9,6 +9,7 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+from django.views.decorators.vary import vary_on_headers
 
 from .forms import SignUpForm, BookingForm
 from .models import Resource, monday_of_week, Booking, Profile
@@ -132,6 +133,7 @@ def book(request, pk):
 
 
 @login_required
+@vary_on_headers("HX-Request")
 def resource_week(request, pk: int):
     resource = get_object_or_404(Resource, pk=pk)
     monday = monday_from_param(request.GET.get("week"))
@@ -177,15 +179,19 @@ def resource_week(request, pk: int):
     prev_week = monday - timedelta(weeks=1)
     next_week = monday + timedelta(weeks=1)
 
-    return render(request,
-                  "bookings/resource_week.html",
-                  {
-                      "resource": resource,
-                      "days": days,
-                      "rows": rows,
-                      "prev_week": prev_week,
-                      "next_week": next_week
-                  })
+    context = {
+        "resource": resource,
+        "days": days,
+        "rows": rows,
+        "prev_week": prev_week,
+        "next_week": next_week
+    }
+
+    # htmx requests only need the calendar, not the whole page
+    if request.headers.get("HX-Request"):
+        return render(request, "bookings/week_calendar.html", context)
+
+    return render(request, "bookings/resource_week.html", context)
 
 
 @login_required
