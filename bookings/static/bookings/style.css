@@ -1,0 +1,52 @@
+body {
+    font-family: system-ui, sans-serif;
+}
+
+header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+nav {
+    display: flex;
+    gap: 1rem;
+}
+
+table {
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid black;
+    padding: 0.25rem;
+    white-space: nowrap;
+}
+
+td.own {
+    background-color: aquamarine;
+}
+
+td.own-past {
+    background-color: cornflowerblue;
+}
+
+td.booked {
+    background-color: darkkhaki;
+}
+
+td.free {
+    background-color: beige;
+}
+
+td.unavailable {
+    background-color: #e5e5e5;
+}
+
+div.table-wrapper {
+    overflow-x: auto;
+}
+
+form.cancel-booking {
+    display: inline;
+}

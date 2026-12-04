@@ -6,51 +6,58 @@
 {% endblock %}
 
 {% block content %}
-    <a href="{% url 'bookings:resource_week' resource.pk %}?week={{ prev_week|date:'Y-m-d' }}">
-        {% translate "Previous week" %}
-    </a>
-    <a href="{% url 'bookings:resource_week' resource.pk %}">
-        {% translate "This week" %}
-    </a>
-    <a href="{% url 'bookings:resource_week' resource.pk %}?week={{ next_week|date:'Y-m-d' }}">
-        {% translate "Next week" %}
-    </a>
-    <a href="{% url 'bookings:resources' %}">{% translate "Back" %}</a>
+    <nav>
+        <a href="{% url 'bookings:resource_week' resource.pk %}?week={{ prev_week|date:'Y-m-d' }}">
+            {% translate "Previous week" %}
+        </a>
+        <a href="{% url 'bookings:resource_week' resource.pk %}">
+            {% translate "This week" %}
+        </a>
+        <a href="{% url 'bookings:resource_week' resource.pk %}?week={{ next_week|date:'Y-m-d' }}">
+            {% translate "Next week" %}
+        </a>
+        <a href="{% url 'bookings:resources' %}">{% translate "Back" %}</a>
+    </nav>
     <h1>{{ resource.name }}</h1>
-    <table border="1">
-        <thead>
-            <tr>
-                <th></th>
-                {% for day in days %}
-                    <th scope="col">{{ day|date:"D j.n." }}</th>
-                {% endfor %}
-            </tr>
-        </thead>
-        <tbody>
-            {% for row in rows %}
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
                 <tr>
-                    <th scope="row">{{ row.hour }}:00</th>
-                    {% for slot in row.slots %}
-                        <td>
-                            {% if slot.booking %}
-                                {{ slot.booking.apartment }}
-                                {% if slot.cancellable %}
-                                    <form method="post" action="{% url 'bookings:cancel' slot.booking.pk %}">
-                                        {% csrf_token %}
-                                        <button type="submit">{% translate "Cancel" %}</button>
-                                    </form>
-                                {% endif %}
-                            {% else %}
-                                {% if slot.bookable %}
-                                    <a href="{% url 'bookings:book' resource.pk %}?date={{ slot.start|date:'Y-m-d' }}&hour={{ row.hour }}">{% translate "Book" %}</a>
-                                {% endif %}
-                            {% endif %}
-                        </td>
+                    <th></th>
+                    {% for day in days %}
+                        <th scope="col">{{ day|date:"D j.n." }}</th>
                     {% endfor %}
                 </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                    <tr>
+                        <th scope="row">{{ row.hour }}:00</th>
+                        {% for slot in row.slots %}
+                            <td class="{{ slot.state }}">
+                                {% if slot.booking %}
+                                    {{ slot.booking.apartment }}
+                                    {% if slot.state == "own" %}
+                                        <form method="post"
+                                              action="{% url 'bookings:cancel' slot.booking.pk %}"
+                                              class="cancel-booking">
+                                            {% csrf_token %}
+                                            <button type="submit">{% translate "Cancel" %}</button>
+                                        </form>
+                                    {% endif %}
+                                {% elif slot.state == "free" %}
+                                    <a href="{% url 'bookings:book' resource.pk %}?date={{ slot.start|date:'Y-m-d' }}&hour={{ row.hour }}">
+                                        {% translate "Book" %}
+                                    </a>
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
 {% endblock %}
 {% comment %}
 sources

@@ -1,9 +1,12 @@
 {% load i18n %}
+{% load static %}
 {% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="stylesheet" href="{% static 'bookings/style.css' %}">
     <title>{% block title %}{% endblock %}</title>
 </head>
 <body>
@@ -13,16 +16,15 @@
             {% if user.profile %}
                 {{ user.profile.apartment }}
             {% endif %}
-             <form method="post" action="{% url 'logout' %}">
+            <form method="post" action="{% url 'logout' %}">
                 {% csrf_token %}
                 <button type="submit">{% translate "Log out" %}</button>
-             </form>
+            </form>
         {% else %}
             {% block login_link %}
                 <a href="{% url 'login' %}">{% translate "Log in" %}</a>
             {% endblock %}
         {% endif %}
-
     </header>
     <main>{% block content %}{% endblock %}</main>
 </body>

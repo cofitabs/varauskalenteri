@@ -144,12 +144,13 @@ class Booking(models.Model):
             })
 
     def can_be_cancelled_by(self, user) -> bool:
+        return self.is_own(user) and self.start > timezone.now()
+
+    def is_own(self, user) -> bool:
         if not hasattr(user, "profile"):
             return False
-
-        # Use apartment_id instead of apartment because a booking object already has
-        # apartment_id without querying the database
-        return user.profile.apartment_id == self.apartment_id and self.start > timezone.now()
+        # Use apartment_id instead of apartment to avoid an extra db query
+        return user.profile.apartment_id == self.apartment_id
 
     def __str__(self) -> str:
         return f"{self.resource.name} {timezone.localtime(self.start):%d.%m.%Y %H:%M}"

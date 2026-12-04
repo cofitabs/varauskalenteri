@@ -40,6 +40,25 @@ def signup(request):
     return render(request, "registration/signup.html", {"form": form})
 
 
+def slot_state(
+        booking: Booking | None,
+        start: datetime,
+        user,
+        now: datetime,
+        last_date: date
+) -> str:
+    if booking is None:
+        if now < start and start.date() <= last_date:
+            return "free"
+        return "unavailable"
+
+    if booking.can_be_cancelled_by(user):
+        return "own"
+    if booking.is_own(user):
+        return "own-past"
+    return "booked"
+
+
 def start_from_params(date_value: str | None, hour_value: str | None) -> datetime:
     if date_value is None or hour_value is None:
         raise Http404
@@ -135,7 +154,7 @@ def resource_week(request, pk: int):
         start__lt=next_week_start,
         resource=resource
     )
-    .select_related("apartment"))
+                .select_related("apartment"))
 
     # Index bookings by start time for performance
     bookings_by_start = {booking.start: booking for booking in bookings}
@@ -150,14 +169,8 @@ def resource_week(request, pk: int):
         for day in days:
             start = datetime.combine(day, time(hour, 0), tzinfo=tz)
             booking = bookings_by_start.get(start)
-            bookable = booking is None and start > now and day <= last_date
-            cancellable = booking is not None and booking.can_be_cancelled_by(request.user)
-            slots.append({
-                "start": start,
-                "booking": booking,
-                "bookable": bookable,
-                "cancellable": cancellable,
-            })
+            state = slot_state(booking, start, request.user, now, last_date)
+            slots.append({"start": start, "booking": booking, "state": state})
 
         rows.append({"hour": hour, "slots": slots})
 
@@ -190,7 +203,6 @@ def cancel(request, pk):
     url = reverse("bookings:resource_week", args=[resource_id])
     # Return to the week of the cancelled booking
     return redirect(f"{url}?week={day.isoformat()}")
-
 
 # Sources
 # https://www.codecademy.com/article/what-is-dictionary-comprehension-in-python
