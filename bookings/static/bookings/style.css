@@ -50,3 +50,20 @@ div.table-wrapper {
 form.cancel-booking {
     display: inline;
 }
+
+.field {
+    margin-bottom: 1rem;
+}
+
+.field label {
+        display: block;
+}
+
+
+.helptext {
+    font-size: small;
+}
+
+.errorlist {
+    color: red;
+}

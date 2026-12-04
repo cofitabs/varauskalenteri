@@ -13,7 +13,7 @@
 
     <form method="post">
         {% csrf_token %}
-        {{ form }}
+        {% include "bookings/form_fields.html" %}
         <button type="submit">{% translate "Confirm booking" %}</button>
     </form>
 
