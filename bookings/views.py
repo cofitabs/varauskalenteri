@@ -151,7 +151,13 @@ def resource_week(request, pk: int):
             start = datetime.combine(day, time(hour, 0), tzinfo=tz)
             booking = bookings_by_start.get(start)
             bookable = booking is None and start > now and day <= last_date
-            slots.append({"start": start, "booking": booking, "bookable": bookable})
+            cancellable = booking is not None and booking.can_be_cancelled_by(request.user)
+            slots.append({
+                "start": start,
+                "booking": booking,
+                "bookable": bookable,
+                "cancellable": cancellable,
+            })
 
         rows.append({"hour": hour, "slots": slots})
 
@@ -190,3 +196,4 @@ def cancel(request, pk):
 # https://www.codecademy.com/article/what-is-dictionary-comprehension-in-python
 # https://docs.djangoproject.com/en/6.1/topics/forms/validation
 # https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Server-side/Django/Forms
+# https://docs.python.org/3/library/datetime.html
