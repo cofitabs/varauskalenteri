@@ -56,9 +56,8 @@ form.cancel-booking {
 }
 
 .field label {
-        display: block;
+    display: block;
 }
-
 
 .helptext {
     font-size: small;
