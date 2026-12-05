@@ -33,6 +33,10 @@
                             {% if slot.state == "own" %}
                                 <form method="post"
                                       action="{% url 'bookings:cancel' slot.booking.pk %}"
+                                      hx-boost="true"
+                                      hx-target="#calendar"
+                                      hx-push-url="false"
+                                      hx-confirm="{% translate 'Cancel this booking?' %}"
                                       class="cancel-booking">
                                     {% csrf_token %}
                                     <button type="submit">{% translate "Cancel" %}</button>
@@ -52,6 +56,6 @@
 </div>
 {% comment %}
 https://www.w3.org/WAI/tutorials/tables/two-headers/
-https://four.htmx.org/docs/
+https://four.htmx.org/docs/ User Confirmations and Boosting
 https://dev.to/yawaramin/why-hx-boost-is-actually-the-most-important-feature-of-htmx-3nc0
 {% endcomment %}
