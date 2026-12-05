@@ -17,8 +17,10 @@
         <input type="hidden" name="next" value="{{ next }}">
         <button type="submit">{% translate "Log in" %}</button>
     </form>
-    {% translate "No account yet?" %}
-    <a href="{%  url 'bookings:signup' %}">{% translate "Sign up" %}</a>
+    <p>
+        {% translate "No account yet?" %}
+        <a href="{% url 'bookings:signup' %}">{% translate "Sign up" %}</a>
+    </p>
 {% endblock %}
 
 {% comment %}

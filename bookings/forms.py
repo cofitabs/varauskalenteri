@@ -1,11 +1,11 @@
 import secrets
 
+from django import forms
+from django.contrib.auth.forms import UserCreationForm
 from django.core.exceptions import ValidationError
+from django.utils.translation import gettext_lazy as _
 
 from .models import Apartment, HousingCompany
-from django.utils.translation import gettext_lazy as _
-from django.contrib.auth.forms import UserCreationForm
-from django import forms
 
 
 class BookingForm(forms.Form):
@@ -33,10 +33,10 @@ class SignUpForm(UserCreationForm):
         if housing_company:
             is_valid = secrets.compare_digest(entered_code.encode(), housing_company.invitation_code.encode())
 
-        if is_valid:
-            return entered_code
-        else:
+        if not is_valid:
             raise ValidationError(_("Invalid invitation code."))
+
+        return entered_code
 
 # https://docs.djangoproject.com/en/6.1/topics/auth/default/#django.contrib.auth.forms.UserCreationForm
 # https://docs.djangoproject.com/en/6.1/ref/forms/fields/#modelchoicefield

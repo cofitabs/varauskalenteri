@@ -173,6 +173,8 @@ class HousingCompany(models.Model):
 
     def __str__(self) -> str:
         return self.name
+
+
 # sources:
 # https://www.javaguides.net/2024/12/python-datetime-combine-function.html
 # https://docs.djangoproject.com/en/6.1/topics/i18n/timezones/

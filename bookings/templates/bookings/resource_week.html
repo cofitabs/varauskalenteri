@@ -2,12 +2,12 @@
 {% load i18n %}
 
 {% block title %}
-    {% blocktranslate with name=resource.name %}Book {{ name }}{% endblocktranslate %}
+    {{ resource.name }}
 {% endblock %}
 
 {% block content %}
-    <h1>{{ resource.name }}</h1>
     <a href="{% url 'bookings:resources' %}">{% translate "Back" %}</a>
+    <h1>{{ resource.name }}</h1>
     <div id="calendar">
         {% include "bookings/week_calendar.html" %}
     </div>

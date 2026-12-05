@@ -32,8 +32,9 @@ def signup(request):
                 user = form.save()
                 apartment = form.cleaned_data["apartment"]
                 Profile.objects.create(user=user, apartment=apartment)
-                login(request, user)
-                return redirect("bookings:resources")
+
+            login(request, user)
+            return redirect("bookings:resources")
     else:
         # if request.method == GET: show empty form
         form = SignUpForm()
@@ -151,12 +152,11 @@ def resource_week(request, pk: int):
         tzinfo=tz
     )
 
-    bookings = (Booking.objects.filter(
+    bookings = Booking.objects.filter(
         start__gte=week_start,
         start__lt=next_week_start,
-        resource=resource
-    )
-                .select_related("apartment"))
+        resource=resource,
+    ).select_related("apartment")
 
     # Index bookings by start time for performance
     bookings_by_start = {booking.start: booking for booking in bookings}
