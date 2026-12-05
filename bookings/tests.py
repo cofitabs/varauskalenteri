@@ -1,11 +1,15 @@
 from datetime import date, datetime, timedelta, time
+from unittest import mock
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.utils import timezone
 
 from .views import slot_state
 from .models import Resource, Apartment, Profile, Booking
+
+NOW = datetime(2026, 12, 9, 12, 0, tzinfo=timezone.get_current_timezone())
 
 
 class SlotStateTests(TestCase):
@@ -156,3 +160,60 @@ class SlotStateBookingTests(TestCase):
             last_date=self.now.date()
         )
         self.assertEqual(state, "booked")
+
+
+@mock.patch("django.utils.timezone.now", return_value=NOW)
+class BookingCleanTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.resource = Resource.objects.create(name="Sauna")
+        cls.apartment = Apartment.objects.create(apartment_code="A 22")
+        cls.user = get_user_model().objects.create_user(username="user")
+
+    def make_booking(self, start: datetime) -> Booking:
+        return Booking(resource=self.resource, apartment=self.apartment, user=self.user, start=start)
+
+    def test_basic_booking_is_allowed(self, mock_now):
+        dt = datetime(2026, 12, 10, hour=10, minute=00, tzinfo=NOW.tzinfo)
+        booking = self.make_booking(dt)
+        booking.clean()
+
+    def test_booking_not_on_the_hour_is_rejected(self, mock_now):
+        dt = datetime(2026, 12, 10, hour=10, minute=30, tzinfo=NOW.tzinfo)
+        booking = self.make_booking(dt)
+        with self.assertRaises(ValidationError):
+            booking.clean()
+
+    def test_booking_in_the_past_is_rejected(self, mock_now):
+        dt = datetime(2026, 12, 8, hour=10, minute=00, tzinfo=NOW.tzinfo)
+        booking = self.make_booking(dt)
+        with self.assertRaises(ValidationError):
+            booking.clean()
+
+    def test_booking_before_time_window_is_rejected(self, mock_now):
+        dt = datetime(2026, 12, 10, hour=6, minute=00, tzinfo=NOW.tzinfo)
+        booking = self.make_booking(dt)
+        with self.assertRaises(ValidationError):
+            booking.clean()
+
+    def test_booking_starting_at_end_of_window_is_rejected(self, mock_now):
+        dt = datetime(2026, 12, 10, hour=22, minute=00, tzinfo=NOW.tzinfo)
+        booking = self.make_booking(dt)
+        with self.assertRaises(ValidationError):
+            booking.clean()
+
+    def test_booking_in_last_slot_of_window_is_allowed(self, mock_now):
+        dt = datetime(2026, 12, 10, hour=21, minute=00, tzinfo=NOW.tzinfo)
+        booking = self.make_booking(dt)
+        booking.clean()
+
+    def test_booking_after_horizon_is_rejected(self, mock_now):
+        dt = datetime(2026, 12, 21, hour=10, minute=00, tzinfo=NOW.tzinfo)
+        booking = self.make_booking(dt)
+        with self.assertRaises(ValidationError):
+            booking.clean()
+
+    def test_booking_on_last_bookable_day_is_allowed(self, mock_now):
+        dt = datetime(2026, 12, 20, hour=10, minute=00, tzinfo=NOW.tzinfo)
+        booking = self.make_booking(dt)
+        booking.clean()
