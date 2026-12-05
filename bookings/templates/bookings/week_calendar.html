@@ -1,16 +1,16 @@
 {% load i18n %}
 
 <nav>
-    <a href="{% url 'bookings:resource_week' resource.pk %}?week={{ prev_week|date:'Y-m-d' }}">
+    {% url 'bookings:resource_week' resource.pk as week_url %}
+    <a href="{{ week_url }}?week={{ prev_week|date:'Y-m-d' }}" hx-boost="true" hx-target="#calendar">
         {% translate "Previous week" %}
     </a>
-    <a href="{% url 'bookings:resource_week' resource.pk %}">
+    <a href="{{ week_url }}" hx-boost="true" hx-target="#calendar">
         {% translate "This week" %}
     </a>
-    <a href="{% url 'bookings:resource_week' resource.pk %}?week={{ next_week|date:'Y-m-d' }}">
+    <a href="{{ week_url }}?week={{ next_week|date:'Y-m-d' }}" hx-boost="true" hx-target="#calendar">
         {% translate "Next week" %}
     </a>
-    <a href="{% url 'bookings:resources' %}">{% translate "Back" %}</a>
 </nav>
 <div class="table-wrapper">
     <table>
@@ -52,4 +52,6 @@
 </div>
 {% comment %}
 https://www.w3.org/WAI/tutorials/tables/two-headers/
+https://four.htmx.org/docs/
+https://dev.to/yawaramin/why-hx-boost-is-actually-the-most-important-feature-of-htmx-3nc0
 {% endcomment %}
