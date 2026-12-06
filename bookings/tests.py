@@ -167,11 +167,24 @@ class BookingCleanTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.resource = Resource.objects.create(name="Sauna")
+        cls.resource2 = Resource.objects.create(name="Laundry")
         cls.apartment = Apartment.objects.create(apartment_code="A 22")
+        cls.apartment2 = Apartment.objects.create(apartment_code="B 10")
         cls.user = get_user_model().objects.create_user(username="user")
 
-    def make_booking(self, start: datetime) -> Booking:
-        return Booking(resource=self.resource, apartment=self.apartment, user=self.user, start=start)
+    def make_booking(self, start: datetime, resource=None, apartment=None) -> Booking:
+        if apartment is None:
+            apartment = self.apartment
+
+        if resource is None:
+            resource = self.resource
+
+        return Booking(
+            resource=resource,
+            apartment=apartment,
+            user=self.user,
+            start=start,
+        )
 
     def test_basic_booking_is_allowed(self, mock_now):
         dt = datetime(2026, 12, 10, hour=10, minute=00, tzinfo=NOW.tzinfo)
@@ -215,5 +228,60 @@ class BookingCleanTests(TestCase):
 
     def test_booking_on_last_bookable_day_is_allowed(self, mock_now):
         dt = datetime(2026, 12, 20, hour=10, minute=00, tzinfo=NOW.tzinfo)
+        booking = self.make_booking(dt)
+        booking.clean()
+
+    def test_booking_over_booking_limit_is_rejected(self, mock_now):
+        for hour in (10, 11, 12):
+            dt = datetime(2026, 12, 7, hour=hour, tzinfo=NOW.tzinfo)
+            self.make_booking(dt).save()
+
+        dt = datetime(2026, 12, 10, hour=12, tzinfo=NOW.tzinfo)
+        booking = self.make_booking(dt)
+        with self.assertRaises(ValidationError):
+            booking.clean()
+
+    def test_booking_just_under_booking_limit_is_allowed(self, mock_now):
+        for hour in (10, 11):
+            dt = datetime(2026, 12, 7, hour=hour, tzinfo=NOW.tzinfo)
+            self.make_booking(dt).save()
+
+        dt = datetime(2026, 12, 10, hour=12, tzinfo=NOW.tzinfo)
+        booking = self.make_booking(dt)
+        booking.clean()
+
+    def test_last_week_bookings_do_not_count_in_limit(self, mock_now):
+        for hour in (10, 11, 12):
+            dt = datetime(2026, 12, 4, hour=hour, tzinfo=NOW.tzinfo)
+            self.make_booking(dt).save()
+
+        dt = datetime(2026, 12, 10, hour=12, tzinfo=NOW.tzinfo)
+        booking = self.make_booking(dt)
+        booking.clean()
+
+    def test_next_week_bookings_do_not_count_in_limit(self, mock_now):
+        for hour in (10, 11, 12):
+            dt = datetime(2026, 12, 14, hour=hour, tzinfo=NOW.tzinfo)
+            self.make_booking(dt).save()
+
+        dt = datetime(2026, 12, 10, hour=12, tzinfo=NOW.tzinfo)
+        booking = self.make_booking(dt)
+        booking.clean()
+
+    def test_other_apartments_bookings_do_not_affect_limit(self, mock_now):
+        for hour in (10, 11, 12):
+            dt = datetime(2026, 12, 10, hour=hour, tzinfo=NOW.tzinfo)
+            self.make_booking(dt, apartment=self.apartment2).save()
+
+        dt = datetime(2026, 12, 10, hour=13, tzinfo=NOW.tzinfo)
+        booking = self.make_booking(dt)
+        booking.clean()
+
+    def test_other_resources_bookings_do_not_affect_limit(self, mock_now):
+        for hour in (10, 11, 12):
+            dt = datetime(2026, 12, 10, hour=hour, tzinfo=NOW.tzinfo)
+            self.make_booking(dt, resource=self.resource2).save()
+
+        dt = datetime(2026, 12, 10, hour=13, tzinfo=NOW.tzinfo)
         booking = self.make_booking(dt)
         booking.clean()
