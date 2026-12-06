@@ -39,11 +39,16 @@
                                       hx-confirm="{% translate 'Cancel this booking?' %}"
                                       class="cancel-booking">
                                     {% csrf_token %}
-                                    <button type="submit">{% translate "Cancel" %}</button>
+                                    <button type="submit"
+                                        aria-label="{% translate 'Cancel booking' %} {{ slot.start|date:'l j.n. H:i' }}"
+                                        title="{% translate 'Cancel booking' %}">
+                                        ×
+                                    </button>
                                 </form>
                             {% endif %}
                         {% elif slot.state == "free" %}
-                            <a href="{% url 'bookings:book' resource.pk %}?date={{ slot.start|date:'Y-m-d' }}&hour={{ row.hour }}">
+                            <a href="{% url 'bookings:book' resource.pk %}?date={{ slot.start|date:'Y-m-d' }}&hour={{ row.hour }}"
+                               aria-label="{% translate 'Book' %} {{ slot.start|date:'l j.n. H:i' }}">
                                 {% translate "Book" %}
                             </a>
                         {% endif %}

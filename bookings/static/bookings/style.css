@@ -1,5 +1,46 @@
+/* Default palette from Tailwind */
+:root {
+    --bg: #f8fafc;            /* slate-50: page background */
+    --surface: #ffffff;       /* table, free cells */
+    --text: #1e293b;          /* slate-800 */
+    --muted: #475569;         /* slate-600 */
+    --border: #cbd5e1;        /* slate-300 */
+    --header-cell: #f1f5f9;   /* slate-100: table headers */
+    --primary: #0f766e;       /* teal-700: links, buttons */
+    --primary-dark: #115e59;  /* teal-800: button hover */
+    --own: #99f6e4;           /* teal-200 */
+    /* --own: #5eead4;   */        /* teal-300 */
+    --free-hover: #ccfbf1;    /* teal-100 */
+    --own-past: #ccfbf1;      /* teal-100 */
+    /* --own-past: #e2e8f0;       slate-200 */
+    --booked: #fef3c7;        /* amber-100 */
+    --booked-text: #78350f;   /* amber-900 */
+    /* --unavailable: #f1f5f9;   slate-100 */
+    --unavailable: #f8fafc;         /* slate-50: background */
+    --unavailable-stripe: #e2e8f0;  /* slate-200: stripes */
+    --danger: #b91c1c;        /* red-700: errors, cancel */
+}
+a {
+    color: var(--primary);
+}
+
 body {
     font-family: system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+
+button {
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 0.4em 0.9em;
+    cursor: pointer;
+}
+
+button:hover {
+    background: var(--primary-dark);
 }
 
 header {
@@ -17,30 +58,39 @@ table {
     border-collapse: collapse;
 }
 
+th {
+    background-color: var(--header-cell);
+}
+
 th, td {
-    border: 1px solid black;
+    border: 1px solid var(--border);
     padding: 0.25rem;
     white-space: nowrap;
 }
 
 td.own {
-    background-color: aquamarine;
+    background-color: var(--own);
+    position: relative;
+    padding-right: 1.25rem
 }
 
 td.own-past {
-    background-color: cornflowerblue;
+    background-color: var(--own-past);
+    color: var(--muted)
 }
 
 td.booked {
-    background-color: darkkhaki;
+    background-color: var(--booked);
+    color: var(--booked-text)
 }
 
 td.free {
-    background-color: beige;
+    padding: 0;
+    background-color: var(--surface);
 }
 
 td.unavailable {
-    background-color: #e5e5e5;
+    background-color: var(--unavailable)
 }
 
 div.table-wrapper {
@@ -49,6 +99,18 @@ div.table-wrapper {
 
 form.cancel-booking {
     display: inline;
+    position: absolute;
+    top: 2px;
+    right: 2px;
+}
+
+form.cancel-booking button {
+    line-height: 1;
+    font-size: 0.75em;
+    padding: 0 0.25em;
+    background: white;
+    color: var(--danger);
+    border: 1px solid var(--border);
 }
 
 .field {
@@ -64,7 +126,7 @@ form.cancel-booking {
 }
 
 .errorlist {
-    color: red;
+    color: var(--danger);
 }
 
 details.help summary {
@@ -73,4 +135,24 @@ details.help summary {
 
 span.info {
     font-size: small;
+}
+
+td.free a {
+    color: transparent;
+    display: block;
+    padding: 0.25rem;
+    text-decoration: none;
+}
+
+td.free a:hover, td.free a:focus-visible {
+    background-color: var(--free-hover);
+}
+
+td.unavailable {
+    background: repeating-linear-gradient(
+        45deg,
+        var(--unavailable) 0 6px,
+        var(--unavailable-stripe) 6px 8px
+    );
+    cursor: not-allowed;
 }
