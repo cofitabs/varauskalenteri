@@ -4,6 +4,7 @@ from unittest import mock
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.test import TestCase
+from django.urls import reverse
 from django.utils import timezone
 
 from .views import slot_state
@@ -285,3 +286,43 @@ class BookingCleanTests(TestCase):
         dt = datetime(2026, 12, 10, hour=13, tzinfo=NOW.tzinfo)
         booking = self.make_booking(dt)
         booking.clean()
+
+class ViewTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.resource = Resource.objects.create(name="resource")
+
+        cls.apartment1 = Apartment.objects.create(apartment_code="A 1")
+        cls.resident1 = get_user_model().objects.create_user(username="resident1")
+        Profile.objects.create(user=cls.resident1, apartment=cls.apartment1)
+
+        cls.apartment2 = Apartment.objects.create(apartment_code="B 2")
+        cls.resident2 = get_user_model().objects.create_user(username="resident2")
+        Profile.objects.create(user=cls.resident2, apartment=cls.apartment2)
+
+        cls.booking = Booking.objects.create(
+            start=timezone.now() + timedelta(days=1),
+            apartment=cls.apartment1,
+            resource=cls.resource,
+            user=cls.resident1
+        )
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        url = reverse("bookings:resource_week", args=[self.resource.pk])
+        response = self.client.get(url)
+        self.assertRedirects(response, f"{reverse('login')}?next={url}")
+
+    def test_other_residents_booking_cannot_be_cancelled(self):
+        self.client.force_login(self.resident2)
+        url = reverse("bookings:cancel", args=[self.booking.pk])
+        response = self.client.post(url)
+        self.assertEqual(response.status_code, 403)
+        self.assertTrue(Booking.objects.filter(pk=self.booking.pk).exists())
+
+    def test_htmx_request_gets_a_partial(self):
+        self.client.force_login(self.resident1)
+        url = reverse("bookings:resource_week", args=[self.resource.pk])
+        response = self.client.get(url, headers={"HX-Request": "true"})
+        self.assertTemplateNotUsed(response, "bookings/resource_week.html")
+        self.assertTemplateUsed(response, "bookings/week_calendar.html")
+        self.assertIn("HX-Request", response["Vary"])
