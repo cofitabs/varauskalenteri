@@ -66,3 +66,11 @@ form.cancel-booking {
 .errorlist {
     color: red;
 }
+
+details.help summary {
+    cursor: pointer;
+}
+
+span.info {
+    font-size: small;
+}

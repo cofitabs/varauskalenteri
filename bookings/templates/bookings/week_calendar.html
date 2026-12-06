@@ -54,6 +54,36 @@
         </tbody>
     </table>
 </div>
+<h2>{% translate "Your upcoming bookings" %}</h2>
+<details class="help">
+    <summary>
+        <span aria-hidden="true">ⓘ</span>
+        <span class="info">{% translate "How to add a booking to your calendar" %}</span>
+    </summary>
+    <p>
+        {% blocktranslate trimmed %}
+            "Add to calendar" downloads an .ics file. Open the file to add the booking to Outlook
+            or Apple Calendar. In Google Calendar, go to Settings → Import & export → Import and
+            choose the file.
+        {% endblocktranslate %}
+    </p>
+</details>
+{% if own_bookings %}
+    <ol>
+    {% for booking in own_bookings %}
+        <li>
+            {{ booking.start|date:"l j.n. H:i" }}
+            <a href="{% url 'bookings:booking_ics' booking.pk %}" download>
+                {% translate "Add to calendar" %}
+            </a>
+        </li>
+    {% endfor %}
+    </ol>
+{% else %}
+    <p>
+        {% translate "No bookings" %}
+    </p>
+{% endif %}
 {% comment %}
 https://www.w3.org/WAI/tutorials/tables/two-headers/
 https://four.htmx.org/docs/ User Confirmations and Boosting

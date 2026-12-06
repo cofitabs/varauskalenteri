@@ -178,6 +178,16 @@ def resource_week(request, pk: int):
 
         rows.append({"hour": hour, "slots": slots})
 
+    # Show own bookings
+    own_bookings = []
+
+    if hasattr(request.user, "profile"):
+        own_bookings = Booking.objects.filter(
+            resource=resource,
+            apartment_id=request.user.profile.apartment_id,
+            start__gte=timezone.now()
+        ).order_by("start")
+
     prev_week = monday - timedelta(weeks=1)
     next_week = monday + timedelta(weeks=1)
 
@@ -186,7 +196,8 @@ def resource_week(request, pk: int):
         "days": days,
         "rows": rows,
         "prev_week": prev_week,
-        "next_week": next_week
+        "next_week": next_week,
+        "own_bookings": own_bookings
     }
 
     # htmx requests only need the calendar, not the whole page
