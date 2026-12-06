@@ -1,15 +1,17 @@
 from datetime import time, date, datetime, timedelta
+from datetime import timezone as dt_timezone
 
 from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
-from django.http import Http404
+from django.http import Http404, HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from django.views.decorators.vary import vary_on_headers
+from icalendar import Calendar, Event
 
 from .forms import SignUpForm, BookingForm
 from .models import Resource, monday_of_week, Booking, Profile
@@ -209,6 +211,35 @@ def cancel(request, pk):
     url = reverse("bookings:resource_week", args=[resource_id])
     # Return to the week of the cancelled booking
     return redirect(f"{url}?week={day.isoformat()}")
+
+
+@login_required
+def booking_ics(request, pk: int):
+    booking = get_object_or_404(Booking, pk=pk)
+
+    if not booking.is_own(request.user):
+        raise PermissionDenied
+
+    calendar = Calendar()
+    calendar.add("prodid", "-//Varauskalenteri//EN")
+    calendar.add("version", "2.0")
+
+    event = Event()
+    event.add("uid", f"booking-{booking.pk}@varauskalenteri")
+    event.add("dtstamp", timezone.now())
+    dtstart = booking.start.astimezone(dt_timezone.utc)
+    event.add("dtstart", dtstart)
+    dtend = dtstart + timedelta(hours=1)
+    event.add("dtend", dtend)
+    event.add("summary", booking.resource.name)
+
+    calendar.add_component(event)
+    ical = calendar.to_ical()
+
+    response = HttpResponse(ical, content_type="text/calendar; charset=utf-8")
+    response["Content-Disposition"] = f'attachment; filename="booking-{booking.pk}.ics"'
+    return response
+
 
 # Sources
 # https://www.codecademy.com/article/what-is-dictionary-comprehension-in-python
