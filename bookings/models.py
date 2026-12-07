@@ -19,7 +19,7 @@ class Resource(models.Model):
     description = models.TextField(blank=True)
     time_window_start = models.TimeField(default=time(7, 0))
     time_window_end = models.TimeField(default=time(22, 0))
-    booking_window_weeks = models.IntegerField(choices=((0, 0), (1, 1), (2, 2)), default=1)
+    booking_window_weeks = models.IntegerField(choices=[(i, i) for i in range(9)], default=1)
     weekly_bookings_limit = models.IntegerField(default=3, validators=[MinValueValidator(1), MaxValueValidator(20)])
 
     def clean(self) -> None:

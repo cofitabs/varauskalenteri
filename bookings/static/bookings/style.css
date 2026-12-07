@@ -28,6 +28,14 @@ body {
     font-family: system-ui, sans-serif;
     background: var(--bg);
     color: var(--text);
+    margin: 0;
+    padding: 1rem 1.5rem;
+}
+
+@media (max-width: 600px) {
+    body {
+        padding: 0.5rem;
+    }
 }
 
 button {
@@ -133,6 +141,7 @@ details.help summary {
     cursor: pointer;
 }
 
+
 span.info {
     font-size: small;
 }
@@ -156,3 +165,4 @@ td.unavailable {
     );
     cursor: not-allowed;
 }
+
