@@ -4,8 +4,6 @@ Varauskalenteri on Djangolla tehty verkkosovellus, jolla taloyhtiön asukkaat vo
 
 Ohjelmisto on harjoitustyö Haaga-Helia ammattikorkeakoulun kurssille Ohjelmistokehityksen teknologioita.
 
-<!-- TODO: lisää linkki esittelyvideoon -->
-**Esittelyvideo:** _linkki lisätään_
 
 ![Viikkonäkymä](docs/viikkonakyma.png)
 
@@ -273,6 +271,7 @@ CSS:stä opin, CSS-muuttujien käyttöä, sijoittelua (position), ja saavutettav
 
 Opin myös UV:n käyttöä Python-projektin hallinnassa, ja paikallisen palvelimen käynnistämisessä.
 
+
 ## Jatkokehitysideoita
 
 - Suomenkielinen käännös ja kielivalitsin (käyttöliittymän tekstit on jo merkitty käännettäviksi templateissa).
@@ -289,7 +288,7 @@ Opin myös UV:n käyttöä Python-projektin hallinnassa, ja paikallisen palvelim
 
 ## Lähteet
 
-Tietolähteinä sovelluksen kehityksessä on käytetty mm. Django-dokumentaatiota, Web-tutoriaaleja (Django Project, MDN, Geeks For Geeks) Tech with Timin Learn Django in 20 minutes -videotutoriaalia.
-Työjärjestyksessä sekä testitapausten ja validointisääntöjen suunnittelussa käytetty apuna Claude Opus 5.5 -kielimallia. Koodi on kuitenkin kirjoitettu itse.
+Tietolähteinä sovelluksen kehityksessä on käytetty mm. Django-dokumentaatiota, Python-dokumentaatiota, Web-tutoriaaleja (Django Project, MDN, Geeks For Geeks) Tech with Timin Learn Django in 20 minutes -videotutoriaalia.
+Työjärjestyksen sekä testitapausten ja validointisääntöjen suunnittelussa käytetty apuna Claude Opus 5.5 -kielimallia. Koodi on kuitenkin kirjoitettu itse.
 
 
